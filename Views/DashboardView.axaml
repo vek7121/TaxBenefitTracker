@@ -1,0 +1,1563 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:TaxBenefitTracker.ViewModels"
+    xmlns:services="using:TaxBenefitTracker.Services"
+    x:Class="TaxBenefitTracker.Views.DashboardView"
+    x:DataType="vm:DashboardViewModel">
+
+    <UserControl.Styles>
+
+        <Style Selector="Button.navigation">
+            <Setter Property="HorizontalAlignment"
+                    Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment"
+                    Value="Left"/>
+            <Setter Property="Padding"
+                    Value="12"/>
+            <Setter Property="CornerRadius"
+                    Value="6"/>
+        </Style>
+
+        <Style Selector="Border.summary">
+            <Setter Property="CornerRadius"
+                    Value="10"/>
+            <Setter Property="BorderBrush"
+                    Value="#64748B"/>
+            <Setter Property="BorderThickness"
+                    Value="1"/>
+            <Setter Property="Padding"
+                    Value="16"/>
+        </Style>
+
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="180,*"
+          MinHeight="580">
+
+        <!-- Sidebar -->
+
+        <Border Grid.Column="0"
+                Padding="12"
+                BorderBrush="#64748B"
+                BorderThickness="0,0,1,0">
+
+            <DockPanel LastChildFill="True">
+
+                <!-- Lock Profile -->
+
+                <Button DockPanel.Dock="Bottom"
+                        Content="Log Out"
+                        Command="{Binding LockProfileCommand}"
+                        Classes="navigation"/>
+
+                <StackPanel Spacing="12">
+
+                    <TextBlock Text="TaxBenefit Tracker"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               TextWrapping="Wrap"/>
+
+                    <Separator/>
+
+                    <!-- User Information -->
+
+                    <StackPanel Spacing="4">
+
+                        <TextBlock
+                            Text="{Binding FullName}"
+                            FontSize="17"
+                            FontWeight="SemiBold"
+                            TextWrapping="Wrap"/>
+
+                        <TextBlock
+                            Text="{Binding Age}"
+                            Opacity="0.65"/>
+
+                    </StackPanel>
+
+                    <Separator/>
+
+                    <!-- Navigation -->
+
+                    <Button Content="Dashboard"
+                            Command="{Binding ShowDashboardCommand}"
+                            Classes="navigation"/>
+
+                    <Button Content="Payment Records"
+                            Command="{Binding ShowPaymentRecordsCommand}"
+                            Classes="navigation"/>
+
+                    <Button Content="Add Payment"
+                            Command="{Binding ShowAddPaymentCommand}"
+                            Classes="navigation"/>
+
+                    <Button Content="Reports"
+                            Command="{Binding ShowReportsCommand}"
+                            Classes="navigation"/>
+
+                    <Button Content="Settings"
+                            Command="{Binding ShowSettingsCommand}"
+                            Classes="navigation"/>
+
+                </StackPanel>
+
+            </DockPanel>
+
+        </Border>
+
+        <!-- Main Content -->
+
+        <Grid Grid.Column="1"
+              Margin="24,0,0,0">
+
+            <!-- Dashboard Page -->
+
+            <StackPanel
+                IsVisible="{Binding IsDashboardVisible}"
+                Spacing="20">
+
+                <TextBlock Text="Dashboard"
+                           FontSize="28"
+                           FontWeight="Bold"/>
+
+                <!-- Summary Cards -->
+
+                <Grid ColumnDefinitions="*,*">
+
+                    <Border Grid.Column="0"
+                            Margin="0,0,6,0"
+                            Classes="summary">
+
+                        <StackPanel Spacing="8">
+
+                            <TextBlock
+                                Text="Lifetime total"
+                                Opacity="0.7"/>
+
+                            <TextBlock
+                                Text="{Binding LifetimeTotal}"
+                                FontSize="26"
+                                FontWeight="Bold"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            Margin="6,0,0,0"
+                            Classes="summary">
+
+                        <StackPanel Spacing="8">
+
+                            <TextBlock
+                                Text="{Binding CurrentYear,
+                                StringFormat='Received in {0}'}"
+                                Opacity="0.7"/>
+
+                            <TextBlock
+                                Text="{Binding CurrentYearTotal}"
+                                FontSize="26"
+                                FontWeight="Bold"/>
+
+                        </StackPanel>
+
+                    </Border>
+
+                </Grid>
+
+                <!-- Lifetime totals by classification -->
+                <Grid ColumnDefinitions="*,*">
+                    <Border Grid.Column="0" Margin="0,0,6,0" Classes="summary">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Lifetime benefits" Opacity="0.7"/>
+                            <TextBlock Text="{Binding LifetimeBenefitTotal}"
+                                       FontSize="24" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Margin="6,0,0,0" Classes="summary">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Lifetime refunds" Opacity="0.7"/>
+                            <TextBlock Text="{Binding LifetimeRefundTotal}"
+                                       FontSize="24" FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Classes="summary" IsVisible="{Binding HasUnclassifiedPayments}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Unclassified payments" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding UnclassifiedTotal}" FontSize="24" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding ClassificationReviewMessage}" TextWrapping="Wrap"/>
+                        <TextBlock Text="These payments are still included in your overall totals."
+                                   Opacity="0.65" TextWrapping="Wrap"/>
+                        <Button Content="Review Unclassified Payments"
+                                Command="{Binding ReviewUnclassifiedCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="summary">
+
+                    <StackPanel Spacing="8">
+
+                        <TextBlock Text="Total payment records"
+                                   Opacity="0.7"/>
+
+                        <TextBlock
+                            Text="{Binding TotalRecords}"
+                            FontSize="24"
+                            FontWeight="SemiBold"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <!-- Annual Payment History -->
+
+                <Border Classes="summary">
+
+                    <StackPanel Spacing="14">
+
+                        <TextBlock Text="Annual Payment History"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"/>
+
+                        <ItemsControl
+                            ItemsSource="{Binding AnnualPayments}">
+
+                            <ItemsControl.ItemTemplate>
+
+                                <DataTemplate
+                                    x:DataType="vm:AnnualPaymentRow">
+
+                                    <Grid
+                                        ColumnDefinitions="55,*,125"
+                                        Margin="0,6">
+
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            Text="{Binding Year}"
+                                            VerticalAlignment="Center"/>
+
+                                        <ProgressBar
+                                            Grid.Column="1"
+                                            Minimum="0"
+                                            Maximum="100"
+                                            Height="12"
+                                            Margin="8,0"
+                                            Value="{Binding Percentage}"
+                                            Foreground="#368475"
+                                            VerticalAlignment="Center"/>
+
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            Text="{Binding Amount}"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"/>
+
+                                    </Grid>
+
+                                </DataTemplate>
+
+                            </ItemsControl.ItemTemplate>
+
+                        </ItemsControl>
+
+                        <TextBlock
+                            Text="Bars show the magnitude of annual net payments."
+                            FontSize="11"
+                            Opacity="0.6"
+                            TextWrapping="Wrap"/>
+
+                    </StackPanel>
+
+                </Border>
+
+                <!-- Recent Payments -->
+
+                <Border Classes="summary">
+
+                    <StackPanel Spacing="12">
+
+                        <TextBlock Text="Recent Payments"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock
+                            IsVisible="{Binding HasNoPayments}"
+                            Text="No payment records yet."
+                            Opacity="0.65"/>
+
+                        <ItemsControl
+                            ItemsSource="{Binding RecentPayments}">
+
+                            <ItemsControl.ItemTemplate>
+
+                                <DataTemplate
+                                    x:DataType="vm:PaymentRow">
+
+                                    <StackPanel Spacing="8"
+                                                Margin="0,6">
+
+                                        <Grid ColumnDefinitions="*,Auto">
+
+                                            <StackPanel Spacing="4">
+
+                                                <TextBlock
+                                                    Text="{Binding PaymentSubtype}"
+                                                    FontWeight="Medium"
+                                                    TextWrapping="Wrap"/>
+
+                                                <TextBlock Text="{Binding PaymentType}"
+                                                           FontSize="12" Opacity="0.7"/>
+
+                                                <TextBlock
+                                                    Text="{Binding ReceivedDate}"
+                                                    FontSize="12"
+                                                    Opacity="0.65"/>
+
+                                            </StackPanel>
+
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Text="{Binding Amount}"
+                                                FontWeight="SemiBold"
+                                                VerticalAlignment="Center"/>
+
+                                        </Grid>
+
+                                        <Separator/>
+
+                                    </StackPanel>
+
+                                </DataTemplate>
+
+                            </ItemsControl.ItemTemplate>
+
+                        </ItemsControl>
+
+                        <Button
+                            Content="View All Payments"
+                            Command="{Binding ShowPaymentRecordsCommand}"/>
+
+                    </StackPanel>
+
+                </Border>
+
+            </StackPanel>
+
+            <!-- Payment Records Page -->
+
+            <StackPanel
+                IsVisible="{Binding IsRecordsVisible}"
+                Spacing="20">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Payment Records"
+                               FontSize="28"
+                               FontWeight="Bold"/>
+                    <Button Grid.Column="1"
+                            Content="+ Add Payment"
+                            Command="{Binding ShowAddPaymentCommand}"
+                            Background="#315E50"
+                            Foreground="White"
+                            VerticalAlignment="Center"/>
+                </Grid>
+
+                <TextBlock
+                    Text="{Binding StatusMessage}"
+                    Foreground="#368475"
+                    TextWrapping="Wrap"/>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                    <Button Content="Import CSV" Click="ImportCsvClick"/>
+                    <Button Content="Export CSV" Command="{Binding ShowCsvExportCommand}"/>
+                </StackPanel>
+
+                <!-- Search, filters and sorting -->
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     PlaceholderText="Search types, subtypes, descriptions or dates"
+                                     Margin="0,0,10,0"/>
+                            <Button Grid.Column="1"
+                                    Content="Clear Filters"
+                                    Command="{Binding ClearFiltersCommand}"
+                                    VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto,Auto">
+                            <StackPanel Grid.Row="0" Grid.Column="0"
+                                        Margin="0,0,6,10" Spacing="4">
+                                <TextBlock Text="Received Year" FontSize="12"/>
+                                <ComboBox ItemsSource="{Binding ReceivedYearOptions}"
+                                          SelectedItem="{Binding SelectedReceivedYear, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1"
+                                        Margin="6,0,0,10" Spacing="4">
+                                <TextBlock Text="Base Year" FontSize="12"/>
+                                <ComboBox ItemsSource="{Binding BaseYearOptions}"
+                                          SelectedItem="{Binding SelectedBaseYear, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0"
+                                        Margin="0,0,6,10" Spacing="4">
+                                <TextBlock Text="Payment Type" FontSize="12"/>
+                                <ComboBox ItemsSource="{Binding PaymentTypeOptions}"
+                                          SelectedItem="{Binding SelectedPaymentType, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PaymentTypeFilter">
+                                            <TextBlock Text="{Binding Label}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1"
+                                        Margin="6,0,0,10" Spacing="4">
+                                <TextBlock Text="Payment Subtype" FontSize="12"/>
+                                <ComboBox ItemsSource="{Binding PaymentSubtypeOptions}"
+                                          SelectedItem="{Binding SelectedPaymentSubtype, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PaymentTypeFilter">
+                                            <TextBlock Text="{Binding Label}"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                        Spacing="4">
+                                <TextBlock Text="Sort By" FontSize="12"/>
+                                <ComboBox ItemsSource="{Binding SortOptions}"
+                                          SelectedItem="{Binding SelectedSort, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock IsVisible="{Binding HasUnclassifiedPayments}"
+                           Text="To classify older records, select Unclassified under Payment Type, then click Edit on a record."
+                           TextWrapping="Wrap" Opacity="0.7"/>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding FilterSummary}"
+                               Opacity="0.7"
+                               VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="Matching total:" Opacity="0.7"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding FilteredTotal}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <StackPanel MinWidth="660" Spacing="12">
+
+                <!-- Table Header -->
+
+                <Border CornerRadius="6"
+                        Background="#315E50"
+                        Padding="12">
+
+                    <Grid ColumnDefinitions="110,75,100,*,115,130">
+
+                        <TextBlock Grid.Column="0"
+                                   Text="Received Date"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="Base Year"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock Grid.Column="2"
+                                   Text="Payment Type"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock Grid.Column="3"
+                                   Text="Subtype"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock Grid.Column="4"
+                                   Text="Amount"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Right"/>
+
+                        <TextBlock Grid.Column="5"
+                                   Text="Actions"
+                                   Foreground="White"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"/>
+
+                    </Grid>
+
+                </Border>
+
+                <TextBlock
+                    IsVisible="{Binding HasNoMatchingPayments}"
+                    Text="No payment records match the current filters."
+                    Opacity="0.65"
+                    Margin="12"/>
+
+                <!-- Payment Rows -->
+
+                <ItemsControl
+                    ItemsSource="{Binding FilteredPayments}">
+
+                    <ItemsControl.ItemTemplate>
+
+                        <DataTemplate x:DataType="vm:PaymentRow">
+
+                            <StackPanel>
+
+                                <Grid
+                                    ColumnDefinitions="110,75,100,*,115,130"
+                                    Margin="12,10">
+
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        Text="{Binding ReceivedDate}"/>
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        Text="{Binding BaseYear}"/>
+
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding PaymentType}"
+                                               TextWrapping="Wrap"/>
+
+                                    <StackPanel
+                                        Grid.Column="3"
+                                        Spacing="4">
+
+                                        <TextBlock
+                                            Text="{Binding PaymentSubtype}"
+                                            TextWrapping="Wrap"/>
+
+                                        <TextBlock
+                                            Text="{Binding Description}"
+                                            FontSize="12"
+                                            TextWrapping="Wrap"
+                                            Opacity="0.65"/>
+
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Grid.Column="4"
+                                        Text="{Binding Amount}"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"/>
+
+                                    <StackPanel Grid.Column="5"
+                                                Orientation="Horizontal"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Spacing="6"
+                                                Margin="6,0,0,0">
+                                        <Button Content="Edit"
+                                                Command="{Binding EditCommand}"
+                                                Padding="8,6"/>
+                                        <Button Content="Delete"
+                                                Command="{Binding DeleteCommand}"
+                                                Foreground="#E57373"
+                                                Padding="8,6"/>
+                                    </StackPanel>
+
+                                </Grid>
+
+                                <Separator/>
+
+                            </StackPanel>
+
+                        </DataTemplate>
+
+                    </ItemsControl.ItemTemplate>
+
+                </ItemsControl>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+            </StackPanel>
+
+
+            <!-- Reports Page -->
+
+            <StackPanel
+                IsVisible="{Binding IsReportsVisible}"
+                Spacing="20">
+
+                <Grid ColumnDefinitions="*,260">
+                    <TextBlock Text="Reports"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Received Year"
+                                   FontSize="12"/>
+                        <ComboBox
+                            ItemsSource="{Binding ReportYearOptions}"
+                            SelectedItem="{Binding SelectedReportYear, Mode=TwoWay}"
+                            HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{Binding ReportPeriodLabel}"
+                           FontSize="18"
+                           FontWeight="SemiBold"/>
+
+                <!-- Report summary -->
+
+                <Grid ColumnDefinitions="*,*"
+                      RowDefinitions="Auto,Auto">
+
+                    <Border Grid.Row="0" Grid.Column="0"
+                            Classes="summary"
+                            Margin="0,0,6,6">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Total received"
+                                       Opacity="0.7"/>
+                            <TextBlock Text="{Binding ReportTotal}"
+                                       FontSize="24"
+                                       FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="0" Grid.Column="1"
+                            Classes="summary"
+                            Margin="6,0,0,6">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Payment records"
+                                       Opacity="0.7"/>
+                            <TextBlock Text="{Binding ReportRecordCount}"
+                                       FontSize="24"
+                                       FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="0"
+                            Classes="summary"
+                            Margin="0,6,6,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Average payment"
+                                       Opacity="0.7"/>
+                            <TextBlock Text="{Binding ReportAverage}"
+                                       FontSize="24"
+                                       FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.Column="1"
+                            Classes="summary"
+                            Margin="6,6,0,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Largest payment"
+                                       Opacity="0.7"/>
+                            <TextBlock Text="{Binding ReportLargestPayment}"
+                                       FontSize="24"
+                                       FontWeight="Bold"/>
+                        </StackPanel>
+                    </Border>
+
+                </Grid>
+
+                <!-- Annual summary -->
+
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Annual Summary"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"/>
+
+                        <Grid ColumnDefinitions="*,*,*"
+                              Background="#315E50"
+                              Margin="0,0,0,4">
+                            <TextBlock Grid.Column="0"
+                                       Text="Received Year"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       Margin="10"/>
+                            <TextBlock Grid.Column="1"
+                                       Text="Records"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"
+                                       Margin="10"/>
+                            <TextBlock Grid.Column="2"
+                                       Text="Total"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Right"
+                                       Margin="10"/>
+                        </Grid>
+
+                        <TextBlock IsVisible="{Binding HasNoPayments}"
+                                   Text="No annual payment data available."
+                                   Opacity="0.65"/>
+
+                        <ItemsControl ItemsSource="{Binding AnnualReportRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AnnualReportRow">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="*,*,*">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding ReceivedYear}"
+                                                       Margin="10"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding RecordCount}"
+                                                       HorizontalAlignment="Center"
+                                                       Margin="10"/>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Total}"
+                                                       HorizontalAlignment="Right"
+                                                       FontWeight="SemiBold"
+                                                       Margin="10"/>
+                                        </Grid>
+                                        <Separator/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Annual comparison uses one shared scale across all displayed years. -->
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Annual Payment Comparison"
+                                   FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Benefits and refunds across all received years"
+                                   Opacity="0.65" TextWrapping="Wrap"/>
+                        <TextBlock IsVisible="{Binding HasNoPayments}"
+                                   Text="No annual payment data available." Opacity="0.65"/>
+                        <ItemsControl ItemsSource="{Binding AnnualComparisonRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AnnualComparisonRow">
+                                    <StackPanel Spacing="8" Margin="0,6">
+                                        <TextBlock Text="{Binding Year}" FontWeight="SemiBold"/>
+                                        <Grid ColumnDefinitions="75,*,125" RowDefinitions="Auto,Auto">
+                                            <TextBlock Grid.Row="0" Text="Benefits" FontSize="12"
+                                                       VerticalAlignment="Center"/>
+                                            <ProgressBar Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="100"
+                                                         Height="10" Margin="8,4" Value="{Binding BenefitPercentage}"
+                                                         Foreground="#368475" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding BenefitTotal}"
+                                                       HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                            <TextBlock Grid.Row="1" Text="Refunds" FontSize="12"
+                                                       VerticalAlignment="Center"/>
+                                            <ProgressBar Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100"
+                                                         Height="10" Margin="8,4" Value="{Binding RefundPercentage}"
+                                                         Foreground="#578AC8" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding RefundTotal}"
+                                                       HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                        <Separator/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock IsVisible="{Binding HasPayments}"
+                                   Text="Bars share one scale and show absolute net amounts. Signed totals are shown at right. Unclassified payments are excluded from this chart."
+                                   FontSize="11" Opacity="0.65" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Breakdown by payment type -->
+
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Breakdown by Payment Type"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock IsVisible="{Binding HasNoReportData}"
+                                   Text="No payments were received during this period."
+                                   Opacity="0.65"/>
+
+                        <ItemsControl ItemsSource="{Binding ReportTypeRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PaymentTypeReportRow">
+                                    <StackPanel Spacing="6" Margin="0,6">
+                                        <Grid ColumnDefinitions="*,Auto,125">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding PaymentType}"
+                                                       FontWeight="Medium"
+                                                       TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding RecordLabel}"
+                                                       Margin="12,0"
+                                                       Opacity="0.65"/>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding Total}"
+                                                       HorizontalAlignment="Right"
+                                                       FontWeight="SemiBold"/>
+                                        </Grid>
+
+                                        <ProgressBar Minimum="0"
+                                                     Maximum="100"
+                                                     Height="10"
+                                                     Value="{Binding Percentage}"
+                                                     Foreground="#368475"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Breakdown by benefit subtype -->
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Breakdown by Benefit Subtype"
+                                   FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock IsVisible="{Binding HasNoReportBenefitSubtypeData}"
+                                   Text="No benefit payments were received during this period."
+                                   Opacity="0.65"/>
+                        <ItemsControl ItemsSource="{Binding ReportBenefitSubtypeRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PaymentTypeReportRow">
+                                    <StackPanel Spacing="6" Margin="0,6">
+                                        <Grid ColumnDefinitions="*,Auto,125">
+                                            <TextBlock Text="{Binding PaymentType}"
+                                                       FontWeight="Medium" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding RecordLabel}"
+                                                       Margin="12,0" Opacity="0.65"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Total}"
+                                                       HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                        <ProgressBar Minimum="0" Maximum="100" Height="10"
+                                                     Value="{Binding Percentage}" Foreground="#368475"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Breakdown by refund subtype -->
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Breakdown by Refund Subtype"
+                                   FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock IsVisible="{Binding HasNoReportRefundSubtypeData}"
+                                   Text="No refund payments were received during this period."
+                                   Opacity="0.65"/>
+                        <ItemsControl ItemsSource="{Binding ReportRefundSubtypeRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PaymentTypeReportRow">
+                                    <StackPanel Spacing="6" Margin="0,6">
+                                        <Grid ColumnDefinitions="*,Auto,125">
+                                            <TextBlock Text="{Binding PaymentType}"
+                                                       FontWeight="Medium" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding RecordLabel}"
+                                                       Margin="12,0" Opacity="0.65"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Total}"
+                                                       HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                        <ProgressBar Minimum="0" Maximum="100" Height="10"
+                                                     Value="{Binding Percentage}" Foreground="#368475"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Only show unclassified subtypes if the selected period contains any. -->
+                <Border Classes="summary" IsVisible="{Binding HasReportUnclassifiedSubtypeData}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Breakdown by Unclassified Subtype"
+                                   FontSize="18" FontWeight="SemiBold"/>
+                        <ItemsControl ItemsSource="{Binding ReportUnclassifiedSubtypeRows}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PaymentTypeReportRow">
+                                    <StackPanel Spacing="6" Margin="0,6">
+                                        <Grid ColumnDefinitions="*,Auto,125">
+                                            <TextBlock Text="{Binding PaymentType}"
+                                                       FontWeight="Medium" TextWrapping="Wrap"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding RecordLabel}"
+                                                       Margin="12,0" Opacity="0.65"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Total}"
+                                                       HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                                        </Grid>
+                                        <ProgressBar Minimum="0" Maximum="100" Height="10"
+                                                     Value="{Binding Percentage}" Foreground="#368475"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="Subtype bars are scaled relative to the largest absolute net total in each section."
+                           IsVisible="{Binding HasReportData}"
+                           FontSize="11" Opacity="0.6" TextWrapping="Wrap"/>
+
+                <!-- Records included in the selected report -->
+
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Payments Included"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"/>
+
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled">
+                            <StackPanel MinWidth="560" Spacing="12">
+                        <Grid ColumnDefinitions="110,85,100,*,125"
+                              Background="#315E50">
+                            <TextBlock Grid.Column="0"
+                                       Text="Received"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       Margin="10"/>
+                            <TextBlock Grid.Column="1"
+                                       Text="Base Year"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       Margin="10"/>
+                            <TextBlock Grid.Column="2"
+                                       Text="Payment Type"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       Margin="10"/>
+                            <TextBlock Grid.Column="3"
+                                       Text="Subtype"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       Margin="10"/>
+                            <TextBlock Grid.Column="4"
+                                       Text="Amount"
+                                       Foreground="White"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Right"
+                                       Margin="10"/>
+                        </Grid>
+
+                        <TextBlock IsVisible="{Binding HasNoReportData}"
+                                   Text="No payment records available for this report."
+                                   Opacity="0.65"
+                                   Margin="10"/>
+
+                        <ItemsControl ItemsSource="{Binding ReportPayments}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PaymentRow">
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="110,85,100,*,125">
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{Binding ReceivedDate}"
+                                                       Margin="10"/>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{Binding BaseYear}"
+                                                       Margin="10"/>
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding PaymentType}"
+                                                       TextWrapping="Wrap" Margin="10"/>
+                                            <StackPanel Grid.Column="3"
+                                                        Spacing="3"
+                                                        Margin="10">
+                                                <TextBlock Text="{Binding PaymentSubtype}"
+                                                           TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Description}"
+                                                           FontSize="12"
+                                                           Opacity="0.65"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="4"
+                                                       Text="{Binding Amount}"
+                                                       HorizontalAlignment="Right"
+                                                       FontWeight="SemiBold"
+                                                       Margin="10"/>
+                                        </Grid>
+                                        <Separator/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+
+
+            <!-- CSV import preview -->
+            <StackPanel IsVisible="{Binding IsCsvImportVisible}" Spacing="20">
+                <TextBlock Text="Import Payment Records" FontSize="28" FontWeight="Bold"/>
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding CsvPreviewSummary}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Only ready rows will be imported into your current profile. Invalid rows and possible duplicates will be skipped." TextWrapping="Wrap" Opacity="0.75"/>
+                        <TextBlock Text="{Binding CsvPreviewLimit}" TextWrapping="Wrap" Opacity="0.65"/>
+                        <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding CsvPreviewRows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="services:CsvPreviewRow">
+                                        <Border Padding="0,8" BorderBrush="#64748B" BorderThickness="0,0,0,1">
+                                            <Grid ColumnDefinitions="45,*,Auto">
+                                                <TextBlock Text="{Binding Line}" Opacity="0.65"/>
+                                                <StackPanel Grid.Column="1" Spacing="3" Margin="6,0">
+                                                    <TextBlock Text="{Binding Subtype}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                                    <WrapPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Date}" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{Binding Type}" Margin="0,0,8,0"/>
+                                                        <TextBlock Text="{Binding BaseYear}"/>
+                                                    </WrapPanel>
+                                                    <TextBlock Text="{Binding Result}" TextWrapping="Wrap" Opacity="0.8"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding Amount}" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                            <Button Content="Cancel" Command="{Binding ShowPaymentRecordsCommand}"/>
+                            <Button Content="Import Valid Records" Command="{Binding ConfirmCsvImportCommand}"
+                                    IsEnabled="{Binding CanImportCsv}" Background="#315E50" Foreground="White"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- CSV export options -->
+            <StackPanel IsVisible="{Binding IsCsvExportVisible}" Spacing="20">
+                <TextBlock Text="Export Payment Records" FontSize="28" FontWeight="Bold"/>
+                <Border Classes="summary">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="Export your payment records as a UTF-8 CSV file." TextWrapping="Wrap"/>
+                        <CheckBox Content="Export only currently filtered records" IsChecked="{Binding ExportFilteredOnly, Mode=TwoWay}"/>
+                        <TextBlock Text="If unchecked, all records in this profile will be exported. CSV files contain payment information, so keep them private." Opacity="0.75" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                            <Button Content="Cancel" Command="{Binding ShowPaymentRecordsCommand}"/>
+                            <Button Content="Export CSV" Click="ExportCsvClick" Background="#315E50" Foreground="White"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Settings Page -->
+
+            <StackPanel
+                IsVisible="{Binding IsSettingsVisible}"
+                Spacing="20">
+
+                <TextBlock Text="Settings"
+                           FontSize="28"
+                           FontWeight="Bold"/>
+
+                <Border Classes="summary">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Appearance" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Theme"/>
+                        <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch"/>
+                        <TextBlock Text="System follows your operating system's appearance." Opacity="0.7" TextWrapping="Wrap"/>
+                        <Separator/>
+                        <TextBlock Text="Security" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Automatically lock after inactivity"/>
+                        <ComboBox ItemsSource="{Binding LockIntervalOptions}" SelectedItem="{Binding SelectedLockInterval, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch"/>
+                        <CheckBox Content="Lock after sleep or an extended app pause (best effort)"
+                                  IsChecked="{Binding LockAfterPause, Mode=TwoWay}"/>
+                        <TextBlock Text="Activity inside the app resets the timer. Automatic locking discards unsaved forms and requires your PIN again. These preferences apply to all profiles on this device." Opacity="0.7" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding PreferencesStatus}" TextWrapping="Wrap"/>
+                        <Button Content="Save Settings" Command="{Binding SavePreferencesCommand}"
+                                Background="#315E50" Foreground="White" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="My Profile" FontSize="22" FontWeight="SemiBold"/>
+
+                <TextBlock Text="{Binding ProfileStatusMessage}"
+                           Foreground="#368475"
+                           TextWrapping="Wrap"/>
+
+                <!-- Profile information -->
+
+                <Border Classes="summary">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="Profile Information"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock Text="Username *"
+                                   FontWeight="Medium"/>
+                        <TextBox Text="{Binding ProfileUsername, Mode=TwoWay}"
+                                 PlaceholderText="Username"/>
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,6,0"
+                                        Spacing="6">
+                                <TextBlock Text="First Name *"
+                                           FontWeight="Medium"/>
+                                <TextBox Text="{Binding ProfileFirstName, Mode=TwoWay}"
+                                         PlaceholderText="First name"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        Margin="6,0,0,0"
+                                        Spacing="6">
+                                <TextBlock Text="Last Name *"
+                                           FontWeight="Medium"/>
+                                <TextBox Text="{Binding ProfileLastName, Mode=TwoWay}"
+                                         PlaceholderText="Last name"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,6,0"
+                                        Spacing="6">
+                                <TextBlock Text="Date of Birth *"
+                                           FontWeight="Medium"/>
+                                <DatePicker
+                                    SelectedDate="{Binding ProfileDateOfBirth, Mode=TwoWay}"
+                                    HorizontalAlignment="Stretch"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        Margin="6,0,0,0"
+                                        Spacing="6">
+                                <TextBlock Text="Age"
+                                           FontWeight="Medium"/>
+                                <Border Background="#2264748B"
+                                        CornerRadius="4"
+                                        Padding="11">
+                                    <TextBlock Text="{Binding ProfileAge}"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <Separator/>
+
+                        <Button Content="Save Profile"
+                                Command="{Binding SaveProfileCommand}"
+                                Background="#315E50"
+                                Foreground="White"
+                                Padding="16,10"
+                                HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Change PIN -->
+
+                <Border Classes="summary">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="Change PIN"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock
+                            Text="Changing your PIN will lock the profile. You must unlock it again using the new PIN."
+                            Opacity="0.7"
+                            TextWrapping="Wrap"/>
+
+                        <TextBlock Text="Current PIN *"
+                                   FontWeight="Medium"/>
+                        <TextBox Text="{Binding CurrentPin, Mode=TwoWay}"
+                                 PasswordChar="●"
+                                 MaxLength="6"
+                                 PlaceholderText="Enter current six-digit PIN"/>
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,6,0"
+                                        Spacing="6">
+                                <TextBlock Text="New PIN *"
+                                           FontWeight="Medium"/>
+                                <TextBox Text="{Binding ProfileNewPin, Mode=TwoWay}"
+                                         PasswordChar="●"
+                                         MaxLength="6"
+                                         PlaceholderText="Enter new six-digit PIN"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        Margin="6,0,0,0"
+                                        Spacing="6">
+                                <TextBlock Text="Confirm New PIN *"
+                                           FontWeight="Medium"/>
+                                <TextBox Text="{Binding ProfileConfirmPin, Mode=TwoWay}"
+                                         PasswordChar="●"
+                                         MaxLength="6"
+                                         PlaceholderText="Re-enter new PIN"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Separator/>
+
+                        <Button Content="Change PIN"
+                                Command="{Binding ChangePinCommand}"
+                                Background="#315E50"
+                                Foreground="White"
+                                Padding="16,10"
+                                HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Danger zone -->
+
+                <Border Classes="summary"
+                        BorderBrush="#B42318">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0"
+                                    Spacing="6"
+                                    Margin="0,0,20,0">
+                            <TextBlock Text="Danger Zone"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="#E57373"/>
+                            <TextBlock
+                                Text="Permanently delete this account and every payment record associated with it."
+                                TextWrapping="Wrap"
+                                Opacity="0.75"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                Content="Delete Account"
+                                Command="{Binding ShowDeleteAccountCommand}"
+                                Background="#B42318"
+                                Foreground="White"
+                                Padding="16,10"
+                                VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+
+
+            <!-- Delete Account Confirmation Page -->
+
+            <StackPanel
+                IsVisible="{Binding IsDeleteAccountVisible}"
+                Spacing="20">
+
+                <TextBlock Text="Delete Account"
+                           FontSize="28"
+                           FontWeight="Bold"/>
+
+                <Border Classes="summary"
+                        BorderBrush="#B42318">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="This action is permanent"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="#E57373"/>
+
+                        <TextBlock
+                            Text="Deleting this account will permanently remove the profile, authentication information, and every tax refund or benefit payment record associated with it. This cannot be undone."
+                            TextWrapping="Wrap"/>
+
+                        <Border Background="#22B42318"
+                                BorderBrush="#B42318"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="14">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Account to be deleted"
+                                           Opacity="0.7"/>
+                                <TextBlock Text="{Binding FullName}"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Type DELETE to confirm *"
+                                   FontWeight="Medium"/>
+                        <TextBox
+                            Text="{Binding DeleteAccountConfirmation, Mode=TwoWay}"
+                            PlaceholderText="DELETE"
+                            MaxLength="6"/>
+
+                        <TextBlock Text="Current PIN *"
+                                   FontWeight="Medium"/>
+                        <TextBox
+                            Text="{Binding DeleteAccountPin, Mode=TwoWay}"
+                            PasswordChar="●"
+                            MaxLength="6"
+                            PlaceholderText="Enter current six-digit PIN"/>
+
+                        <TextBlock
+                            Text="{Binding DeleteAccountStatusMessage}"
+                            Foreground="#E57373"
+                            TextWrapping="Wrap"/>
+
+                        <Separator/>
+
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Spacing="12">
+                            <Button Content="Cancel"
+                                    Command="{Binding CancelDeleteAccountCommand}"
+                                    Padding="16,10"/>
+
+                            <Button Content="Permanently Delete Account"
+                                    Command="{Binding ConfirmDeleteAccountCommand}"
+                                    IsDefault="{Binding IsDeleteAccountVisible}"
+                                    Background="#B42318"
+                                    Foreground="White"
+                                    Padding="16,10"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+
+
+            <!-- Add Payment Page -->
+
+            <StackPanel
+                IsVisible="{Binding IsAddPaymentVisible}"
+                Spacing="20">
+
+                <TextBlock Text="{Binding FormTitle}"
+                           FontSize="28"
+                           FontWeight="Bold"/>
+
+                <Border Classes="summary">
+
+                    <StackPanel Spacing="16">
+
+                        <!-- Received Date -->
+
+                        <TextBlock Text="Received Date *"
+                                FontWeight="Medium"/>
+
+                        <Grid ColumnDefinitions="*,*">
+                            <StackPanel Grid.Column="0"
+                                        Margin="0,0,6,0"
+                                        Spacing="6">
+                                <TextBlock Text="Calendar"
+                                           FontSize="12"
+                                           Opacity="0.7"/>
+                                <DatePicker
+                                    SelectedDate="{Binding ReceivedDate, Mode=TwoWay}"
+                                    HorizontalAlignment="Stretch"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1"
+                                        Margin="6,0,0,0"
+                                        Spacing="6">
+                                <TextBlock Text="Manual Entry"
+                                           FontSize="12"
+                                           Opacity="0.7"/>
+                                <TextBox
+                                    Text="{Binding ReceivedDateText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="YYYY-MM-DD"
+                                    MaxLength="10"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock
+                            Text="Select a date from the calendar or type it as YYYY-MM-DD."
+                            FontSize="12"
+                            Opacity="0.65"/>
+
+                        <!-- Base Year -->
+
+                        <TextBlock Text="Base Year *"
+                                FontWeight="Medium"/>
+
+                        <TextBox
+                            Text="{Binding BaseYear, Mode=TwoWay}"
+                            PlaceholderText="e.g. 2025"
+                            MaxLength="4"/>
+
+                        <TextBlock
+                            Text="Enter the tax or benefit reference year."
+                            FontSize="12"
+                            Opacity="0.65"/>
+
+                        <!-- Payment Type -->
+
+                        <TextBlock Text="Payment Type *"
+                                FontWeight="Medium"/>
+
+                        <ComboBox ItemsSource="{Binding FormPaymentTypes}"
+                                  SelectedItem="{Binding PaymentType, Mode=TwoWay}"
+                                  PlaceholderText="Select Benefit or Refund"
+                                  HorizontalAlignment="Stretch"/>
+
+                        <TextBlock IsVisible="{Binding IsReviewingClassification}"
+                                   Text="This older payment needs a category. Its original payment name is preserved below."
+                                   TextWrapping="Wrap" Opacity="0.7"/>
+
+                        <TextBlock Text="{Binding SubtypeLabel}" FontWeight="Medium"/>
+
+                        <TextBox
+                            Text="{Binding PaymentSubtype, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            PlaceholderText="{Binding SubtypePlaceholder}"/>
+
+                        <Border IsVisible="{Binding HasSubtypeSuggestions}"
+                                CornerRadius="6" Padding="8" BorderThickness="1"
+                                BorderBrush="#64748B">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Previously used subtypes" FontSize="12" Opacity="0.65"/>
+                                <ItemsControl ItemsSource="{Binding SubtypeSuggestions}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SubtypeSuggestion">
+                                            <Button Content="{Binding Name}" Command="{Binding SelectCommand}"
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left" Margin="0,2"
+                                                    Padding="8,6"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Amount -->
+
+                        <TextBlock Text="Amount (CAD) *"
+                                FontWeight="Medium"/>
+
+                        <TextBox
+                            Text="{Binding Amount, Mode=TwoWay}"
+                            PlaceholderText="0.00"/>
+
+                        <!-- Description -->
+
+                        <TextBlock Text="Description (Optional)"
+                                FontWeight="Medium"/>
+
+                        <TextBox
+                            Text="{Binding Description, Mode=TwoWay}"
+                            PlaceholderText="Additional information"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            MinHeight="100"/>
+
+                        <Separator/>
+
+                        <!-- Buttons -->
+
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Spacing="12">
+
+                            <Button
+                                Content="Cancel"
+                                Command="{Binding ShowPaymentRecordsCommand}"
+                                Padding="16,10"/>
+
+                            <Button
+                                Content="Clear"
+                                IsVisible="{Binding IsAdding}"
+                                Command="{Binding ClearPaymentFormCommand}"
+                                Padding="16,10"/>
+
+                            <Button
+                                Content="{Binding SaveButtonText}"
+                                Command="{Binding SavePaymentCommand}"
+                                IsDefault="{Binding IsAddPaymentVisible}"
+                                Background="#315E50"
+                                Foreground="White"
+                                Padding="16,10"/>
+
+                        </StackPanel>
+
+                        <TextBlock
+                            Text="{Binding StatusMessage}"
+                            Foreground="#C27835"
+                            TextWrapping="Wrap"/>
+
+                    </StackPanel>
+
+                </Border>
+
+            </StackPanel>
+
+
+            <!-- A duplicate never saves until the user explicitly confirms it. -->
+            <StackPanel IsVisible="{Binding IsDuplicateConfirmationVisible}"
+                        Spacing="20">
+                <TextBlock Text="Possible Duplicate Payment"
+                           FontSize="28" FontWeight="Bold" TextWrapping="Wrap"/>
+                <Border Classes="summary">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="An existing payment matches the information you entered."
+                                   FontWeight="SemiBold" Foreground="#C27835" TextWrapping="Wrap"/>
+                        <Border Background="#2264748B" Padding="16" CornerRadius="6">
+                            <TextBlock Text="{Binding DuplicatePaymentDetails}" TextWrapping="Wrap"/>
+                        </Border>
+                        <TextBlock Text="If this is a separate payment, you can save it anyway. Otherwise, return to the form to make changes."
+                                   TextWrapping="Wrap"/>
+                        <Separator/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+                            <Button Content="Cancel" Command="{Binding CancelDuplicatePaymentCommand}"
+                                    Padding="16,10"/>
+                            <Button Content="Save Anyway" Command="{Binding ConfirmDuplicatePaymentCommand}"
+                                    Background="#9A5B20" Foreground="White" Padding="16,10"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Delete confirmation page -->
+            <StackPanel IsVisible="{Binding IsDeletePaymentVisible}"
+                        Spacing="20">
+
+                <TextBlock Text="Delete Payment?"
+                           FontSize="28"
+                           FontWeight="Bold"/>
+
+                <Border Classes="summary">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="Are you sure you want to delete this payment record?"
+                                   TextWrapping="Wrap"/>
+
+                        <Border Background="#2264748B"
+                                Padding="16"
+                                CornerRadius="6">
+                            <TextBlock Text="{Binding DeletePaymentDetails}"
+                                       TextWrapping="Wrap"
+                                       FontWeight="Medium"/>
+                        </Border>
+
+                        <TextBlock Text="This action cannot be undone."
+                                   Foreground="#E57373"
+                                   TextWrapping="Wrap"/>
+
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Right"
+                                    Spacing="12">
+                            <Button Content="Cancel"
+                                    Command="{Binding ShowPaymentRecordsCommand}"
+                                    Padding="16,10"/>
+                            <Button Content="Delete Payment"
+                                    Command="{Binding ConfirmDeletePaymentCommand}"
+                                    Background="#B42318"
+                                    Foreground="White"
+                                    Padding="16,10"/>
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Foreground="#E57373"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+        </Grid>
+
+    </Grid>
+
+</UserControl>

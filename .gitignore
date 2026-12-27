@@ -1,0 +1,43 @@
+# .NET build output
+bin/
+obj/
+publish/
+Output/
+
+# IDE files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Private databases
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Local settings and secrets
+settings.json
+.env
+.env.*
+
+# Published applications and archives
+*.app/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.dmg
+*.msi
+
+# Backups and private data
+Backups/
+Exports/
+Imports/

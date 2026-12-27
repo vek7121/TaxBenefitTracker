@@ -1,0 +1,252 @@
+
+<Window
+    xmlns:views="using:TaxBenefitTracker.Views"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:TaxBenefitTracker.ViewModels"
+    xmlns:models="using:TaxBenefitTracker.Models"
+    x:Class="TaxBenefitTracker.Views.MainWindow"
+    x:DataType="vm:MainViewModel"
+    Title="TaxBenefit Tracker"
+    Icon="/Assets/AppIcon.ico"
+    Width="1000"
+    Height="760"
+    MinWidth="640"
+    MinHeight="600"
+    WindowStartupLocation="CenterScreen">
+
+    <ScrollViewer>
+
+        <StackPanel Margin="32"
+                    Spacing="24">
+
+            <!-- Application Header -->
+
+            <StackPanel
+                IsVisible="{Binding !IsAuthenticated}"
+                HorizontalAlignment="Center"
+                Spacing="6">
+
+                <TextBlock Text="TaxBenefit Tracker"
+                           FontSize="30"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock
+                    Text="Tax Refund &amp; Benefit Records"
+                    FontSize="14"
+                    Opacity="0.65"
+                    HorizontalAlignment="Center"/>
+
+            </StackPanel>
+
+            <!-- Profile Selection -->
+
+            <Border IsVisible="{Binding IsProfileSelectionVisible}"
+                    Width="380"
+                    Padding="28"
+                    CornerRadius="12"
+                    BorderBrush="#64748B"
+                    BorderThickness="1"
+                    HorizontalAlignment="Center">
+
+                <StackPanel Spacing="16">
+
+                    <TextBlock Text="Welcome"
+                               FontSize="24"
+                               FontWeight="SemiBold"/>
+
+                    <TextBlock
+                        Text="Select your profile to continue."
+                        Opacity="0.7"/>
+
+                    <TextBlock Text="User profile"/>
+
+                    <ComboBox
+                        ItemsSource="{Binding Profiles}"
+                        SelectedItem="{Binding SelectedProfile}"
+                        HorizontalAlignment="Stretch">
+
+                        <ComboBox.ItemTemplate>
+
+                            <DataTemplate x:DataType="models:User">
+
+                                <StackPanel Spacing="2">
+
+                                    <TextBlock
+                                        Text="{Binding FullName}"
+                                        FontWeight="Medium"/>
+
+                                    <TextBlock
+                                        Text="{Binding Username}"
+                                        FontSize="12"
+                                        Opacity="0.65"/>
+
+                                </StackPanel>
+
+                            </DataTemplate>
+
+                        </ComboBox.ItemTemplate>
+
+                    </ComboBox>
+
+                    <TextBlock Text="PIN"/>
+
+                    <TextBox
+                        Text="{Binding Pin, Mode=TwoWay}"
+                        PasswordChar="●"
+                        MaxLength="6"
+                        PlaceholderText="Enter six-digit PIN"/>
+
+                    <Button
+                        Content="Unlock Profile"
+                        Command="{Binding UnlockProfileCommand}"
+                        IsDefault="{Binding IsProfileSelectionVisible}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#315E50"
+                        Foreground="White"
+                        Padding="12"/>
+
+                    <Separator/>
+
+                    <Button
+                        Content="Create New Profile"
+                        Command="{Binding ShowRegistrationCommand}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Padding="10"/>
+
+                </StackPanel>
+
+            </Border>
+
+            <!-- User Registration -->
+
+            <Border IsVisible="{Binding IsRegistrationOpen}"
+                    Width="460"
+                    Padding="28"
+                    CornerRadius="12"
+                    BorderBrush="#64748B"
+                    BorderThickness="1"
+                    HorizontalAlignment="Center">
+
+                <StackPanel Spacing="12">
+
+                    <TextBlock Text="Create User Profile"
+                               FontSize="24"
+                               FontWeight="SemiBold"/>
+
+                    <TextBlock Text="Username"/>
+
+                    <TextBox
+                        Text="{Binding Username, Mode=TwoWay}"
+                        PlaceholderText="Unique username"/>
+
+                    <Grid ColumnDefinitions="*,*">
+
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,6,0"
+                                    Spacing="6">
+
+                            <TextBlock Text="First name"/>
+
+                            <TextBox
+                                Text="{Binding FirstName, Mode=TwoWay}"/>
+
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1"
+                                    Margin="6,0,0,0"
+                                    Spacing="6">
+
+                            <TextBlock Text="Last name"/>
+
+                            <TextBox
+                                Text="{Binding LastName, Mode=TwoWay}"/>
+
+                        </StackPanel>
+
+                    </Grid>
+
+                    <TextBlock Text="Date of birth"/>
+
+                    <DatePicker
+                        SelectedDate="{Binding DateOfBirth, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch"/>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="10">
+
+                        <TextBlock Text="Age:"
+                                   Opacity="0.7"/>
+
+                        <TextBlock
+                            Text="{Binding RegistrationAge}"
+                            FontWeight="SemiBold"/>
+
+                    </StackPanel>
+
+                    <Separator/>
+
+                    <TextBlock Text="Create PIN"/>
+
+                    <TextBox
+                        Text="{Binding NewPin, Mode=TwoWay}"
+                        PasswordChar="●"
+                        MaxLength="6"
+                        PlaceholderText="Six-digit PIN"/>
+
+                    <TextBlock Text="Confirm PIN"/>
+
+                    <TextBox
+                        Text="{Binding ConfirmPin, Mode=TwoWay}"
+                        PasswordChar="●"
+                        MaxLength="6"
+                        PlaceholderText="Re-enter PIN"/>
+
+                    <Button
+                        Content="Create Profile"
+                        Command="{Binding RegisterProfileCommand}"
+                        IsDefault="{Binding IsRegistrationOpen}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Background="#315E50"
+                        Foreground="White"
+                        Padding="12"/>
+
+                    <Button
+                        Content="Cancel"
+                        Command="{Binding CancelRegistrationCommand}"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"/>
+
+                </StackPanel>
+
+            </Border>
+
+            <!-- Authenticated Welcome Screen -->
+
+            <!-- Authenticated Main Application -->
+
+            <Border IsVisible="{Binding IsAuthenticated}">
+
+                <views:DashboardView
+                    DataContext="{Binding Dashboard}"/>
+
+            </Border>
+
+            <!-- Status Message -->
+
+            <TextBlock Text="{Binding StatusMessage}"
+                       TextWrapping="Wrap"
+                       MaxWidth="460"
+                       Foreground="#C27835"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"/>
+
+        </StackPanel>
+
+    </ScrollViewer>
+
+</Window>
